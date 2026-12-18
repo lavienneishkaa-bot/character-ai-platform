@@ -247,7 +247,552 @@ footer {
   </div>
 </section>
 
-<!-- PART 2 CONTINUES HERE -->
+
+<section id="create" class="page">
+  <h1>Create Your Character 🖤</h1>
+  <p>Bring your imagination to life.</p>
+
+  <div class="card">
+    <form id="characterForm">
+
+      <h2>Character Profile</h2>
+
+      <label>Profile Photo</label>
+      <input
+        class="search"
+        type="file"
+        id="characterPhoto"
+        accept="image/*"
+      >
+
+      <div id="photoPreview"></div>
+
+      <label>Character Name</label>
+      <input class="search" id="characterName"
+        placeholder="Enter character name..." required>
+
+      <label>Short Description</label>
+      <textarea class="search" id="characterDescription"
+        placeholder="Describe your character..." required></textarea>
+
+      <label>Biography</label>
+      <textarea class="search" id="characterBiography"
+        placeholder="Tell their story..."></textarea>
+
+      <label>Appearance</label>
+      <textarea class="search" id="characterAppearance"
+        placeholder="What do they look like?"></textarea>
+
+      <label>Age</label>
+      <input class="search" id="characterAge"
+        type="number" min="18" placeholder="18+">
+
+      <label>Personality</label>
+      <textarea class="search" id="characterPersonality"
+        placeholder="Describe their personality..."></textarea>
+
+      <label>Background</label>
+      <textarea class="search" id="characterBackground"
+        placeholder="Their past, secrets, and relationships..."></textarea>
+
+      <label>Greeting Message</label>
+      <textarea class="search" id="characterGreeting"
+        placeholder="How does your character greet the user?"></textarea>
+
+      <h2>Genres</h2>
+      <p>Select all that apply.</p>
+
+      <div id="genreChoices">
+        <label><input type="checkbox" value="Romance"> Romance</label><br>
+        <label><input type="checkbox" value="Fantasy"> Fantasy</label><br>
+        <label><input type="checkbox" value="Dark Fantasy"> Dark Fantasy</label><br>
+        <label><input type="checkbox" value="Mystery"> Mystery</label><br>
+        <label><input type="checkbox" value="Horror"> Horror</label><br>
+        <label><input type="checkbox" value="Thriller"> Thriller</label><br>
+        <label><input type="checkbox" value="Sci-Fi"> Sci-Fi</label><br>
+        <label><input type="checkbox" value="Action"> Action</label><br>
+        <label><input type="checkbox" value="Adventure"> Adventure</label><br>
+        <label><input type="checkbox" value="Comedy"> Comedy</label><br>
+        <label><input type="checkbox" value="Drama"> Drama</label><br>
+        <label><input type="checkbox" value="Historical Fiction"> Historical Fiction</label><br>
+        <label><input type="checkbox" value="Supernatural"> Supernatural</label><br>
+        <label><input type="checkbox" value="School Life"> School Life</label><br>
+        <label><input type="checkbox" value="Slice of Life"> Slice of Life</label><br>
+        <label><input type="checkbox" value="Vampire"> Vampire</label><br>
+        <label><input type="checkbox" value="Witch"> Witch</label><br>
+        <label><input type="checkbox" value="Knight"> Knight</label>
+      </div>
+
+      <h2>Visibility</h2>
+      <select class="search" id="characterVisibility">
+        <option value="private">Private — Only me</option>
+        <option value="public">Public — Share with everyone</option>
+      </select>
+
+      <button class="primary" type="submit">
+        Save Character ✨
+      </button>
+
+      <button class="primary" type="reset">
+        Clear Form
+      </button>
+
+    </form>
+  </div>
+</section>
+
+  
+<script>
+let characterPhotoData = "";
+
+document.getElementById("characterPhoto")
+.addEventListener("change", function(event) {
+  const file = event.target.files[0];
+
+  if (!file) return;
+
+  if (!file.type.startsWith("image/")) {
+    alert("Please choose an image.");
+    return;
+  }
+
+  if (file.size > 900 * 1024) {
+    alert("Please choose an image smaller than 900 KB.");
+    event.target.value = "";
+    return;
+  }
+
+  const reader = new FileReader();
+
+  reader.onload = function(e) {
+    characterPhotoData = e.target.result;
+
+    document.getElementById("photoPreview").innerHTML =
+      '<img src="' + characterPhotoData +
+      '" style="width:120px;height:120px;object-fit:cover;border-radius:12px;">';
+  };
+
+  reader.readAsDataURL(file);
+});
+
+document.getElementById("characterForm")
+.addEventListener("submit", function(event) {
+  event.preventDefault();
+
+  const name = document.getElementById("characterName").value.trim();
+
+  if (!name) {
+    alert("Please enter a character name.");
+    return;
+  }
+
+  const genres = [...document.querySelectorAll(
+    "#genreChoices input:checked"
+  )].map(item => item.value);
+
+  const character = {
+    id: Date.now(),
+    name,
+    photo: characterPhotoData,
+    description: document.getElementById("characterDescription").value,
+    biography: document.getElementById("characterBiography").value,
+    appearance: document.getElementById("characterAppearance").value,
+    age: document.getElementById("characterAge").value,
+    personality: document.getElementById("characterPersonality").value,
+    background: document.getElementById("characterBackground").value,
+    greeting: document.getElementById("characterGreeting").value,
+    genres,
+    visibility: document.getElementById("characterVisibility").value
+  };
+
+  const characters = JSON.parse(
+    localStorage.getItem("grimm_characters") || "[]"
+  );
+
+  characters.push(character);
+
+  localStorage.setItem(
+    "grimm_characters",
+    JSON.stringify(characters)
+  );
+
+  alert("Your character has been saved! 🖤");
+
+  this.reset();
+  characterPhotoData = "";
+  document.getElementById("photoPreview").innerHTML = "";
+});
+</script>
+</body>
+</html>
+
+
+<!-- PART 3: CHAT ROOM -->
+
+<section id="chat" class="page">
+  <h1>Chat Room 🖤</h1>
+  <p>Enter your character's world.</p>
+
+  <div class="card">
+    <label>Select Character</label>
+    <select id="chatCharacter" class="search">
+      <option value="">Choose a character...</option>
+    </select>
+  </div>
+
+  <div class="card">
+    <div id="chatHeader">
+      <h2 id="chatName">Your Conversation</h2>
+      <p id="chatDescription">Choose a character to begin.</p>
+    </div>
+
+    <div id="chatMessages"
+      style="height:350px;overflow-y:auto;padding:12px;
+      background:#100F16;border-radius:10px;margin-top:15px;">
+      <p style="text-align:center;">Your story begins here...</p>
+    </div>
+
+    <div style="display:flex;gap:8px;margin-top:12px;">
+      <input id="chatInput" class="search"
+        placeholder="Write your message..."
+        style="margin:0;flex:1;min-width:0;">
+      <button class="primary" onclick="sendGrimmMessage()">
+        Send
+      </button>
+    </div>
+  </div>
+</section>
+
+
+<script>
+let activeGrimmCharacter = null;
+
+function loadGrimmCharacters() {
+  const characters = JSON.parse(
+    localStorage.getItem("grimm_characters") || "[]"
+  );
+
+  const selector = document.getElementById("chatCharacter");
+
+  selector.innerHTML =
+    '<option value="">Choose a character...</option>';
+
+  characters.forEach(character => {
+    const option = document.createElement("option");
+    option.value = character.id;
+    option.textContent = character.name;
+    selector.appendChild(option);
+  });
+}
+
+document.getElementById("chatCharacter")
+.addEventListener("change", function() {
+  const characters = JSON.parse(
+    localStorage.getItem("grimm_characters") || "[]"
+  );
+
+  activeGrimmCharacter = characters.find(
+    character => String(character.id) === this.value
+  );
+
+  document.getElementById("chatName").textContent =
+    activeGrimmCharacter ? activeGrimmCharacter.name : "Your Conversation";
+
+  document.getElementById("chatDescription").textContent =
+    activeGrimmCharacter ? activeGrimmCharacter.description : "Choose a character.";
+
+  renderGrimmMessages();
+});
+
+function getGrimmMessages() {
+  if (!activeGrimmCharacter) return [];
+
+  const key = "grimm_chat_" + activeGrimmCharacter.id;
+
+  return JSON.parse(localStorage.getItem(key) || "[]");
+}
+
+function renderGrimmMessages() {
+  const container = document.getElementById("chatMessages");
+  container.innerHTML = "";
+
+  getGrimmMessages().forEach(message => {
+    const bubble = document.createElement("div");
+
+    bubble.style.padding = "12px";
+    bubble.style.margin = "10px 0";
+    bubble.style.borderRadius = "12px";
+    bubble.style.background =
+      message.sender === "You" ? "#49345D" : "#211B2A";
+
+    const sender = document.createElement("strong");
+    sender.textContent = message.sender;
+
+    const content = document.createElement("p");
+    content.textContent = message.text;
+
+    bubble.append(sender, content);
+    container.appendChild(bubble);
+  });
+
+  container.scrollTop = container.scrollHeight;
+}
+
+function sendGrimmMessage() {
+  const input = document.getElementById("chatInput");
+  const message = input.value.trim();
+
+  if (!activeGrimmCharacter) {
+    alert("Please select a character first.");
+    return;
+  }
+
+  if (!message) return;
+
+  const messages = getGrimmMessages();
+
+  messages.push({
+    sender: "You",
+    text: message,
+    time: Date.now()
+  });
+
+  localStorage.setItem(
+    "grimm_chat_" + activeGrimmCharacter.id,
+    JSON.stringify(messages)
+  );
+
+  input.value = "";
+  renderGrimmMessages();
+}
+
+document.getElementById("chatInput")
+.addEventListener("keydown", function(event) {
+  if (event.key === "Enter") sendGrimmMessage();
+});
+
+loadGrimmCharacters();
+</script>
+
+
+<!-- PART 4: CHAT HISTORY -->
+
+<section id="history" class="page">
+  <h1>Chat History 📖</h1>
+  <p>Return to the stories you've already started.</p>
+
+  <input class="search" id="historySearch"
+    placeholder="Search conversations..."
+    oninput="renderGrimmHistory()">
+
+  <div id="historyList">
+    <div class="empty">Your conversations will appear here.</div>
+  </div>
+</section>
+
+<!-- PROFILE AND SETTINGS -->
+
+<section id="profile" class="page">
+  <h1>Your Profile 🌙</h1>
+  <p>Customize your GRIMM AI experience.</p>
+
+  <div class="card">
+    <h2>Account Profile</h2>
+
+    <label>Display Name</label>
+    <input class="search" id="profileName"
+      placeholder="Your display name">
+
+    <label>About Me</label>
+    <textarea class="search" id="profileBio"
+      placeholder="Tell us about yourself..."></textarea>
+
+    <button class="primary" onclick="saveGrimmProfile()">
+      Save Profile
+    </button>
+  </div>
+
+  <div class="card">
+    <h2>Content Preferences</h2>
+
+    <label>
+      <input type="checkbox" id="matureContent">
+      Allow mature fictional themes (18+)
+    </label>
+
+    <p>These preferences are local settings, not age verification.</p>
+
+    <label>Preferred Theme</label>
+    <select class="search" id="themePreference">
+      <option value="dark">Dark Gothic</option>
+      <option value="purple">Purple Fantasy</option>
+    </select>
+
+    <button class="primary" onclick="saveGrimmSettings()">
+      Save Settings
+    </button>
+  </div>
+
+  <div class="card">
+    <h2>Data Management</h2>
+    <button class="primary" onclick="exportGrimmData()">
+      Export My Characters
+    </button>
+
+    <p>Keep a backup of your locally saved characters.</p>
+  </div>
+
+  <div class="card">
+    <h2>About GRIMM AI</h2>
+    <p>Where imagination becomes a story.</p>
+    <p>Version 1.0 — Prototype</p>
+  </div>
+</section>
+
+
+<script>
+function showPage(pageId, button) {
+  document.querySelectorAll(".page").forEach(page => {
+    page.classList.remove("active");
+  });
+
+  const selectedPage = document.getElementById(pageId);
+
+  if (selectedPage) selectedPage.classList.add("active");
+
+  document.querySelectorAll("nav button").forEach(btn => {
+    btn.classList.remove("active");
+  });
+
+  if (button) {
+    button.classList.add("active");
+  } else {
+    document.querySelectorAll("nav button").forEach(btn => {
+      if (btn.getAttribute("onclick").includes(pageId)) {
+        btn.classList.add("active");
+      }
+    });
+  }
+
+  if (pageId === "history") renderGrimmHistory();
+  if (pageId === "chat") loadGrimmCharacters();
+}
+
+function renderGrimmHistory() {
+  const characters = JSON.parse(
+    localStorage.getItem("grimm_characters") || "[]"
+  );
+
+  const search = (
+    document.getElementById("historySearch")?.value || ""
+  ).toLowerCase();
+
+  const container = document.getElementById("historyList");
+  container.innerHTML = "";
+
+  let found = false;
+
+  characters.forEach(character => {
+    const messages = JSON.parse(
+      localStorage.getItem("grimm_chat_" + character.id) || "[]"
+    );
+
+    if (!messages.length) return;
+
+    if (!character.name.toLowerCase().includes(search)) return;
+
+    found = true;
+
+    const card = document.createElement("div");
+    card.className = "card";
+
+    const title = document.createElement("h3");
+    title.textContent = character.name;
+
+    const details = document.createElement("p");
+    details.textContent = messages.length + " messages";
+
+    const button = document.createElement("button");
+    button.className = "primary";
+    button.textContent = "Resume Conversation";
+
+    button.onclick = function() {
+      showPage("chat");
+
+      const selector = document.getElementById("chatCharacter");
+      selector.value = character.id;
+      selector.dispatchEvent(new Event("change"));
+    };
+
+    card.append(title, details, button);
+    container.appendChild(card);
+  });
+
+  if (!found) {
+    container.innerHTML =
+      '<div class="empty">No conversations found yet.</div>';
+  }
+}
+
+function saveGrimmProfile() {
+  const profile = {
+    name: document.getElementById("profileName").value,
+    bio: document.getElementById("profileBio").value
+  };
+
+  localStorage.setItem("grimm_profile", JSON.stringify(profile));
+
+  alert("Profile saved! 🖤");
+}
+
+function saveGrimmSettings() {
+  const settings = {
+    mature: document.getElementById("matureContent").checked,
+    theme: document.getElementById("themePreference").value
+  };
+
+  localStorage.setItem("grimm_settings", JSON.stringify(settings));
+
+  alert("Settings saved!");
+}
+
+function loadGrimmSettings() {
+  const profile = JSON.parse(
+    localStorage.getItem("grimm_profile") || "{}"
+  );
+
+  const settings = JSON.parse(
+    localStorage.getItem("grimm_settings") || "{}"
+  );
+
+  document.getElementById("profileName").value = profile.name || "";
+  document.getElementById("profileBio").value = profile.bio || "";
+
+  document.getElementById("matureContent").checked =
+    settings.mature || false;
+
+  document.getElementById("themePreference").value =
+    settings.theme || "dark";
+}
+
+function exportGrimmData() {
+  const characters = localStorage.getItem("grimm_characters") || "[]";
+
+  const file = new Blob([characters], {
+    type: "application/json"
+  });
+
+  const link = document.createElement("a");
+  link.href = URL.createObjectURL(file);
+  link.download = "grimm-ai-characters.json";
+  link.click();
+
+  URL.revokeObjectURL(link.href);
+}
+
+loadGrimmSettings();
+</script>
+
 </main>
 
 </body>
