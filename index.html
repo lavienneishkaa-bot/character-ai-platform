@@ -1,0 +1,282 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Character AI</title>
+
+<style>
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  font-family: Arial, sans-serif;
+  background: #101014;
+  color: #f5f3fa;
+}
+
+header {
+  padding: 22px;
+  background: #191820;
+  border-bottom: 1px solid #34313d;
+}
+
+header h1 {
+  margin: 0;
+  font-size: 23px;
+}
+
+header p {
+  color: #aaa5b5;
+  font-size: 13px;
+}
+
+main {
+  max-width: 650px;
+  margin: auto;
+  padding: 22px;
+}
+
+h2 {
+  font-size: 21px;
+}
+
+button {
+  background: #a88bd7;
+  color: #17121f;
+  border: none;
+  border-radius: 10px;
+  padding: 13px 18px;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+button:hover {
+  opacity: .85;
+}
+
+input, textarea {
+  width: 100%;
+  padding: 13px;
+  margin: 8px 0 16px;
+  border: 1px solid #45404f;
+  border-radius: 9px;
+  background: #1c1a22;
+  color: white;
+  font-size: 15px;
+}
+
+textarea {
+  min-height: 90px;
+  resize: vertical;
+}
+
+.character {
+  background: #1c1a22;
+  border: 1px solid #393442;
+  padding: 17px;
+  border-radius: 12px;
+  margin-top: 14px;
+}
+
+.character h3 {
+  margin-top: 0;
+}
+
+.muted {
+  color: #aaa5b5;
+  font-size: 13px;
+}
+
+#creator {
+  display: none;
+}
+
+.traits {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 8px 0 18px;
+}
+
+.trait {
+  background: #292432;
+  color: #e4d5fa;
+  border: 1px solid #514460;
+  border-radius: 20px;
+  padding: 9px 12px;
+  cursor: pointer;
+}
+
+.trait.selected {
+  background: #a88bd7;
+  color: #17121f;
+}
+
+footer {
+  text-align: center;
+  padding: 25px;
+  color: #77717f;
+  font-size: 12px;
+}
+</style>
+</head>
+
+<body>
+
+<header>
+  <h1>✦ Character Studio</h1>
+  <p>Your characters. Your stories. Your world.</p>
+</header>
+
+<main>
+
+<section id="home">
+  <h2>Your Characters</h2>
+  <p class="muted">Create and customize your own characters.</p>
+
+  <button onclick="showCreator()">+ Create Character</button>
+
+  <div id="characterList"></div>
+</section>
+
+<section id="creator">
+  <h2>Create a Character</h2>
+
+  <label>Character Name</label>
+  <input id="name" placeholder="Enter character name">
+
+  <label>Short Description</label>
+  <input id="description" placeholder="Who are they?">
+
+  <label>Personality and Background</label>
+  <textarea id="personality" placeholder="Describe their personality, history and behavior..."></textarea>
+
+  <label>Choose up to 8 traits</label>
+  <div class="traits" id="traitOptions"></div>
+
+  <button onclick="saveCharacter()">Save Character</button>
+  <button onclick="goHome()" style="background:#34313d;color:white">Cancel</button>
+</section>
+
+</main>
+
+<footer>
+  CHARACTER STUDIO • YOUR IMAGINATION, YOUR WORLD
+</footer>
+
+<script>
+const availableTraits = [
+  "Cold", "Funny", "Loyal", "Shy",
+  "Confident", "Intelligent", "Sarcastic",
+  "Protective", "Mysterious", "Gentle",
+  "Stubborn", "Playful", "Serious",
+  "Ambitious", "Calm", "Competitive"
+];
+
+let selectedTraits = [];
+
+let characters = JSON.parse(
+  localStorage.getItem("characters") || "[]"
+);
+
+function showCreator() {
+  document.getElementById("home").style.display = "none";
+  document.getElementById("creator").style.display = "block";
+}
+
+function goHome() {
+  document.getElementById("creator").style.display = "none";
+  document.getElementById("home").style.display = "block";
+}
+
+function renderTraits() {
+  const container = document.getElementById("traitOptions");
+  container.innerHTML = "";
+
+  availableTraits.forEach(trait => {
+    const button = document.createElement("button");
+    button.className = "trait" +
+      (selectedTraits.includes(trait) ? " selected" : "");
+    button.textContent = trait;
+
+    button.onclick = () => {
+      if (selectedTraits.includes(trait)) {
+        selectedTraits = selectedTraits.filter(t => t !== trait);
+      } else if (selectedTraits.length < 8) {
+        selectedTraits.push(trait);
+      } else {
+        alert("You can select up to 8 traits!");
+      }
+
+      renderTraits();
+    };
+
+    container.appendChild(button);
+  });
+}
+
+function saveCharacter() {
+  const name = document.getElementById("name").value.trim();
+  const description = document.getElementById("description").value.trim();
+  const personality = document.getElementById("personality").value.trim();
+
+  if (!name) {
+    alert("Please enter a character name.");
+    return;
+  }
+
+  const character = {
+    id: Date.now(),
+    name,
+    description,
+    personality,
+    traits: [...selectedTraits]
+  };
+
+  characters.push(character);
+
+  localStorage.setItem("characters", JSON.stringify(characters));
+
+  document.getElementById("name").value = "";
+  document.getElementById("description").value = "";
+  document.getElementById("personality").value = "";
+
+  selectedTraits = [];
+  renderTraits();
+  goHome();
+  renderCharacters();
+}
+
+function renderCharacters() {
+  const list = document.getElementById("characterList");
+  list.innerHTML = "";
+
+  characters.forEach(character => {
+    const card = document.createElement("div");
+    card.className = "character";
+
+    const title = document.createElement("h3");
+    title.textContent = character.name;
+
+    const description = document.createElement("p");
+    description.className = "muted";
+    description.textContent = character.description;
+
+    const traits = document.createElement("p");
+    traits.textContent = character.traits.join(" • ") || "No traits selected";
+
+    card.append(title, description, traits);
+    list.appendChild(card);
+  });
+}
+
+renderTraits();
+renderCharacters();
+</script>
+
+</body>
+</html>
