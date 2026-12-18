@@ -829,6 +829,127 @@ loadGrimmSettings();
   );
 })();
 </script>
+
+
+<script>
+(function () {
+  const form = document.getElementById("characterForm");
+
+  if (!form) {
+    alert("GRIMM AI: Character form not found!");
+    return;
+  }
+
+  let photo = "";
+
+  const photoInput = document.getElementById("characterPhoto");
+
+  if (photoInput) {
+    photoInput.addEventListener("change", function () {
+      const file = this.files[0];
+      if (!file) return;
+
+      if (!file.type.startsWith("image/") ||
+          file.size > 900 * 1024) {
+        alert("Choose an image under 900 KB.");
+        this.value = "";
+        return;
+      }
+
+      const reader = new FileReader();
+
+      reader.onload = function (event) {
+        photo = event.target.result;
+        const preview = document.getElementById("photoPreview");
+        if (preview) {
+          preview.innerHTML = "";
+          const img = document.createElement("img");
+          img.src = photo;
+          img.style.width = "120px";
+          img.style.borderRadius = "12px";
+          preview.appendChild(img);
+        }
+      };
+
+      reader.readAsDataURL(file);
+    });
+  }
+
+  form.addEventListener("submit", function (event) {
+    event.preventDefault();
+
+    try {
+      const get = id => document.getElementById(id)?.value || "";
+
+      const name = get("characterName").trim();
+
+      if (!name) {
+        alert("Please enter a character name!");
+        return;
+      }
+
+      const character = {
+        id: Date.now(),
+        name: name,
+        photo: photo,
+        description: get("characterDescription"),
+        biography: get("characterBiography"),
+        appearance: get("characterAppearance"),
+        age: get("characterAge"),
+        personality: get("characterPersonality"),
+        background: get("characterBackground"),
+        greeting: get("characterGreeting"),
+        genres: Array.from(
+          document.querySelectorAll("#genreChoices input:checked")
+        ).map(item => item.value),
+        visibility: get("characterVisibility")
+      };
+
+      const characters = JSON.parse(
+        localStorage.getItem("grimm_characters") || "[]"
+      );
+
+      characters.push(character);
+
+      localStorage.setItem(
+        "grimm_characters",
+        JSON.stringify(characters)
+      );
+
+      alert("Character saved successfully! 🖤");
+
+      form.reset();
+      photo = "";
+
+      const preview = document.getElementById("photoPreview");
+      if (preview) preview.innerHTML = "";
+
+      const homeList = document.getElementById("characterList");
+
+      if (homeList) {
+        const card = document.createElement("div");
+        card.className = "card";
+
+        const heading = document.createElement("h3");
+        heading.textContent = character.name;
+
+        const description = document.createElement("p");
+        description.textContent = character.description;
+
+        card.append(heading, description);
+        homeList.appendChild(card);
+      }
+
+    } catch (error) {
+      console.error("GRIMM AI save error:", error);
+      alert("Saving failed: " + error.message);
+    }
+  });
+})();
+</script>
+</body>
+</html>
+
 </body>
 </html>
 
