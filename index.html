@@ -4,122 +4,178 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Character AI</title>
+<meta name="theme-color" content="#100F16">
+<title>GRIMM AI</title>
 
 <style>
 * {
   box-sizing: border-box;
+  margin: 0;
+  padding: 0;
 }
 
 body {
-  margin: 0;
-  font-family: Arial, sans-serif;
-  background: #101014;
-  color: #f5f3fa;
+  font-family: Georgia, serif;
+  background: #100F16;
+  color: #F5F0FA;
+  min-height: 100vh;
 }
 
 header {
-  padding: 22px;
-  background: #191820;
-  border-bottom: 1px solid #34313d;
+  padding: 20px;
+  background: #17141F;
+  border-bottom: 1px solid #382A48;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
 }
 
-header h1 {
-  margin: 0;
-  font-size: 23px;
+.logo {
+  color: #B58AE8;
+  font-size: 25px;
+  letter-spacing: 4px;
+  font-weight: bold;
 }
 
-header p {
-  color: #aaa5b5;
-  font-size: 13px;
+.menu-button {
+  background: none;
+  border: none;
+  color: #B58AE8;
+  font-size: 25px;
+  cursor: pointer;
+}
+
+nav {
+  display: flex;
+  overflow-x: auto;
+  background: #17141F;
+  border-bottom: 1px solid #382A48;
+}
+
+nav button {
+  flex: 1;
+  min-width: 75px;
+  padding: 14px 8px;
+  border: none;
+  background: transparent;
+  color: #AAA0B8;
+  font-size: 12px;
+  cursor: pointer;
+}
+
+nav button.active,
+nav button:hover {
+  color: #C49AF5;
+  border-bottom: 2px solid #9B72CF;
 }
 
 main {
-  max-width: 650px;
+  padding: 20px;
+  max-width: 900px;
   margin: auto;
-  padding: 22px;
 }
 
-h2 {
-  font-size: 21px;
-}
-
-button {
-  background: #a88bd7;
-  color: #17121f;
-  border: none;
-  border-radius: 10px;
-  padding: 13px 18px;
-  font-weight: bold;
-  cursor: pointer;
-}
-
-button:hover {
-  opacity: .85;
-}
-
-input, textarea {
-  width: 100%;
-  padding: 13px;
-  margin: 8px 0 16px;
-  border: 1px solid #45404f;
-  border-radius: 9px;
-  background: #1c1a22;
-  color: white;
-  font-size: 15px;
-}
-
-textarea {
-  min-height: 90px;
-  resize: vertical;
-}
-
-.character {
-  background: #1c1a22;
-  border: 1px solid #393442;
-  padding: 17px;
-  border-radius: 12px;
-  margin-top: 14px;
-}
-
-.character h3 {
-  margin-top: 0;
-}
-
-.muted {
-  color: #aaa5b5;
-  font-size: 13px;
-}
-
-#creator {
+.page {
   display: none;
 }
 
-.traits {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-  margin: 8px 0 18px;
+.page.active {
+  display: block;
 }
 
-.trait {
-  background: #292432;
-  color: #e4d5fa;
-  border: 1px solid #514460;
+h1 {
+  color: #D0AEF5;
+  font-size: 27px;
+  margin-bottom: 12px;
+}
+
+h2 {
+  color: #C49AF5;
+  font-size: 20px;
+  margin: 25px 0 14px;
+}
+
+p {
+  color: #B9B0C3;
+  line-height: 1.6;
+}
+
+.welcome {
+  padding: 28px 20px;
+  border: 1px solid #49345D;
+  border-radius: 14px;
+  background: linear-gradient(145deg, #241A30, #14111B);
+  margin-bottom: 25px;
+}
+
+.welcome p {
+  margin-top: 10px;
+}
+
+.search {
+  width: 100%;
+  padding: 14px;
+  background: #211B2A;
+  border: 1px solid #49345D;
+  border-radius: 9px;
+  color: white;
+  margin: 15px 0;
+  outline: none;
+}
+
+.card {
+  background: #1B1723;
+  border: 1px solid #382A48;
+  border-radius: 12px;
+  padding: 17px;
+  margin-bottom: 13px;
+}
+
+.card h3 {
+  color: #D2B5F3;
+  margin-bottom: 7px;
+}
+
+.card p {
+  font-size: 14px;
+}
+
+.tag {
+  display: inline-block;
+  color: #C9A7F0;
+  background: #30223E;
+  padding: 5px 9px;
   border-radius: 20px;
-  padding: 9px 12px;
-  cursor: pointer;
+  font-size: 11px;
+  margin: 10px 4px 0 0;
 }
 
-.trait.selected {
-  background: #a88bd7;
-  color: #17121f;
+.primary {
+  background: #8256AD;
+  color: white;
+  border: none;
+  border-radius: 8px;
+  padding: 12px 18px;
+  cursor: pointer;
+  margin-top: 14px;
+}
+
+.primary:hover {
+  background: #9B72CF;
+}
+
+.empty {
+  padding: 30px;
+  text-align: center;
+  color: #8F849A;
+  border: 1px dashed #49345D;
+  border-radius: 12px;
 }
 
 footer {
   text-align: center;
   padding: 25px;
-  color: #77717f;
+  color: #71677B;
   font-size: 12px;
 }
 </style>
@@ -128,155 +184,71 @@ footer {
 <body>
 
 <header>
-  <h1>✦ Character Studio</h1>
-  <p>Your characters. Your stories. Your world.</p>
+  <div class="logo">GRIMM AI</div>
+  <button class="menu-button" onclick="showPage('profile')">☾</button>
 </header>
+
+<nav>
+  <button class="active" onclick="showPage('home',this)">Home</button>
+  <button onclick="showPage('explore',this)">Explore</button>
+  <button onclick="showPage('create',this)">Create</button>
+  <button onclick="showPage('history',this)">History</button>
+  <button onclick="showPage('profile',this)">Profile</button>
+</nav>
 
 <main>
 
-<section id="home">
+<section id="home" class="page active">
+  <div class="welcome">
+    <h1>Welcome to GRIMM AI 🖤</h1>
+    <p>Enter a world of unforgettable characters, dark fantasies, and stories waiting to be written.</p>
+    <button class="primary" onclick="showPage('explore')">
+      Discover Characters
+    </button>
+  </div>
+
   <h2>Your Characters</h2>
-  <p class="muted">Create and customize your own characters.</p>
+  <input class="search" placeholder="Search your characters..." oninput="searchCharacters(this.value)">
 
-  <button onclick="showCreator()">+ Create Character</button>
-
-  <div id="characterList"></div>
+  <div id="characterList">
+    <div class="empty">
+      No characters yet.<br>
+      Create your first character and begin your story.
+    </div>
+  </div>
 </section>
 
-<section id="creator">
-  <h2>Create a Character</h2>
+<section id="explore" class="page">
+  <h1>Explore</h1>
+  <p>Discover worlds, personalities, and stories.</p>
 
-  <label>Character Name</label>
-  <input id="name" placeholder="Enter character name">
+  <input class="search" placeholder="Search characters...">
 
-  <label>Short Description</label>
-  <input id="description" placeholder="Who are they?">
+  <h2>Popular Genres</h2>
 
-  <label>Personality and Background</label>
-  <textarea id="personality" placeholder="Describe their personality, history and behavior..."></textarea>
+  <div class="card">
+    <h3>🖤 Dark Romance</h3>
+    <p>Intense feelings, complicated relationships, and dramatic stories.</p>
+  </div>
 
-  <label>Choose up to 8 traits</label>
-  <div class="traits" id="traitOptions"></div>
+  <div class="card">
+    <h3>🦇 Fantasy</h3>
+    <p>Magic, mysterious kingdoms, and supernatural adventures.</p>
+  </div>
 
-  <button onclick="saveCharacter()">Save Character</button>
-  <button onclick="goHome()" style="background:#34313d;color:white">Cancel</button>
+  <div class="card">
+    <h3>🌙 Mystery</h3>
+    <p>Secrets, hidden truths, and unexpected discoveries.</p>
+  </div>
+
+  <div class="card">
+    <h3>⚔️ Adventure</h3>
+    <p>Dangerous journeys and unforgettable encounters.</p>
+  </div>
 </section>
 
+<!-- PART 2 CONTINUES HERE -->
 </main>
-
-<footer>
-  CHARACTER STUDIO • YOUR IMAGINATION, YOUR WORLD
-</footer>
-
-<script>
-const availableTraits = [
-  "Cold", "Funny", "Loyal", "Shy",
-  "Confident", "Intelligent", "Sarcastic",
-  "Protective", "Mysterious", "Gentle",
-  "Stubborn", "Playful", "Serious",
-  "Ambitious", "Calm", "Competitive"
-];
-
-let selectedTraits = [];
-
-let characters = JSON.parse(
-  localStorage.getItem("characters") || "[]"
-);
-
-function showCreator() {
-  document.getElementById("home").style.display = "none";
-  document.getElementById("creator").style.display = "block";
-}
-
-function goHome() {
-  document.getElementById("creator").style.display = "none";
-  document.getElementById("home").style.display = "block";
-}
-
-function renderTraits() {
-  const container = document.getElementById("traitOptions");
-  container.innerHTML = "";
-
-  availableTraits.forEach(trait => {
-    const button = document.createElement("button");
-    button.className = "trait" +
-      (selectedTraits.includes(trait) ? " selected" : "");
-    button.textContent = trait;
-
-    button.onclick = () => {
-      if (selectedTraits.includes(trait)) {
-        selectedTraits = selectedTraits.filter(t => t !== trait);
-      } else if (selectedTraits.length < 8) {
-        selectedTraits.push(trait);
-      } else {
-        alert("You can select up to 8 traits!");
-      }
-
-      renderTraits();
-    };
-
-    container.appendChild(button);
-  });
-}
-
-function saveCharacter() {
-  const name = document.getElementById("name").value.trim();
-  const description = document.getElementById("description").value.trim();
-  const personality = document.getElementById("personality").value.trim();
-
-  if (!name) {
-    alert("Please enter a character name.");
-    return;
-  }
-
-  const character = {
-    id: Date.now(),
-    name,
-    description,
-    personality,
-    traits: [...selectedTraits]
-  };
-
-  characters.push(character);
-
-  localStorage.setItem("characters", JSON.stringify(characters));
-
-  document.getElementById("name").value = "";
-  document.getElementById("description").value = "";
-  document.getElementById("personality").value = "";
-
-  selectedTraits = [];
-  renderTraits();
-  goHome();
-  renderCharacters();
-}
-
-function renderCharacters() {
-  const list = document.getElementById("characterList");
-  list.innerHTML = "";
-
-  characters.forEach(character => {
-    const card = document.createElement("div");
-    card.className = "character";
-
-    const title = document.createElement("h3");
-    title.textContent = character.name;
-
-    const description = document.createElement("p");
-    description.className = "muted";
-    description.textContent = character.description;
-
-    const traits = document.createElement("p");
-    traits.textContent = character.traits.join(" • ") || "No traits selected";
-
-    card.append(title, description, traits);
-    list.appendChild(card);
-  });
-}
-
-renderTraits();
-renderCharacters();
-</script>
 
 </body>
 </html>
