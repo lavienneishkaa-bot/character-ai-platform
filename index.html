@@ -795,5 +795,42 @@ loadGrimmSettings();
 
 </main>
 
+
+<script>
+// GRIMM AI: Sync new characters with the original Home page
+(function() {
+  const newCharacters = JSON.parse(
+    localStorage.getItem("grimm_characters") || "[]"
+  );
+
+  const oldCharacters = JSON.parse(
+    localStorage.getItem("characters") || "[]"
+  );
+
+  newCharacters.forEach(character => {
+    const alreadyExists = oldCharacters.some(
+      old => old.name === character.name
+    );
+
+    if (!alreadyExists) {
+      oldCharacters.push({
+        id: character.id,
+        name: character.name,
+        description: character.description,
+        personality: character.personality,
+        traits: character.genres || []
+      });
+    }
+  });
+
+  localStorage.setItem(
+    "characters",
+    JSON.stringify(oldCharacters)
+  );
+})();
+</script>
+</body>
+</html>
+
 </body>
 </html>
