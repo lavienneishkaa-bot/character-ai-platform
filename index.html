@@ -947,5 +947,80 @@ loadGrimmSettings();
   });
 })();
 </script>
+
+
+<script>
+function renderGrimmHomeCharacters(search = "") {
+  const list = document.getElementById("characterList");
+  if (!list) return;
+
+  let characters = [];
+
+  try {
+    characters = JSON.parse(
+      localStorage.getItem("grimm_characters") || "[]"
+    );
+
+    if (!characters.length) {
+      characters = JSON.parse(
+        localStorage.getItem("characters") || "[]"
+      );
+    }
+  } catch (error) {
+    console.error("Could not load characters:", error);
+  }
+
+  list.innerHTML = "";
+
+  const filtered = characters.filter(character =>
+    (character.name || "")
+      .toLowerCase()
+      .includes(search.toLowerCase())
+  );
+
+  if (!filtered.length) {
+    list.innerHTML = `
+      <div class="empty">
+        No characters found.<br>
+        Create your first character and begin your story.
+      </div>
+    `;
+    return;
+  }
+
+  filtered.forEach(character => {
+    const card = document.createElement("div");
+    card.className = "card";
+
+    if (character.photo) {
+      const img = document.createElement("img");
+      img.src = character.photo;
+      img.style.width = "120px";
+      img.style.borderRadius = "12px";
+      card.appendChild(img);
+    }
+
+    const heading = document.createElement("h3");
+    heading.textContent = character.name || "Unnamed Character";
+
+    const description = document.createElement("p");
+    description.textContent = character.description || "";
+
+    card.append(heading, description);
+    list.appendChild(card);
+  });
+}
+
+function searchCharacters(query) {
+  renderGrimmHomeCharacters(query);
+}
+
+document.addEventListener("DOMContentLoaded", () => {
+  renderGrimmHomeCharacters();
+});
+
+renderGrimmHomeCharacters();
+</script>
+
 </body>
 </html>
