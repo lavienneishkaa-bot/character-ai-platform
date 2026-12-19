@@ -788,38 +788,170 @@ loadGrimmSettings();
 
   let photo = "";
 
-  const photoInput = document.getElementById("characterPhoto");
+  
+const photoInput = get("characterPhoto");
+const cropImage = get("cropImage");
+const cropEditor = get("cropEditor");
+const cropZoom = get("cropZoom");
+const cropViewport = get("cropViewport");
+const applyCrop = get("applyCrop");
 
-  if (photoInput) {
-    photoInput.addEventListener("change", function () {
-      const file = this.files[0];
-      if (!file) return;
+let originalImage = null;
+let imageScale = 1;
+let imageX = 0;
+let imageY = 0;
+let startX = 0;
+let startY = 0;
+let dragging = false;
 
-      if (!file.type.startsWith("image/") ||
-          file.size > 900 * 1024) {
-        alert("Choose an image under 900 KB.");
-        this.value = "";
-        return;
-      }
+const cropSize = 260;
 
-      const reader = new FileReader();
+function positionCropImage() {
+  const width = originalImage.naturalWidth * imageScale;
+  const height = originalImage.naturalHeight * imageScale;
 
-      reader.onload = function (event) {
-        photo = event.target.result;
-        const preview = document.getElementById("photoPreview");
-        if (preview) {
-          preview.innerHTML = "";
-          const img = document.createElement("img");
-          img.src = photo;
-          img.style.width = "120px";
-          img.style.borderRadius = "12px";
-          preview.appendChild(img);
-        }
+  imageX = Math.min(0, Math.max(cropSize - width, imageX));
+  imageY = Math.min(0, Math.max(cropSize - height, imageY));
+
+  cropImage.style.width = width + "px";
+  cropImage.style.height = height + "px";
+  cropImage.style.left = imageX + "px";
+  cropImage.style.top = imageY + "px";
+}
+
+function updateZoom() {
+  const newScale = Math.max(
+    cropSize / originalImage.naturalWidth,
+    cropSize / originalImage.naturalHeight
+  ) * Number(cropZoom.value);
+
+  const ratio = newScale / imageScale;
+
+  imageX = cropSize / 2 -
+    (cropSize / 2 - imageX) * ratio;
+
+  imageY = cropSize / 2 -
+    (cropSize / 2 - imageY) * ratio;
+
+  imageScale = newScale;
+  positionCropImage();
+}
+
+  
+if (photoInput) {
+  photoInput.addEventListener("change", function () {
+    const file = this.files[0];
+    if (!file) return;
+
+    if (!file.type.startsWith("image/") ||
+        file.size > 900 * 1024) {
+      alert("Choose an image under 900 KB.");
+      this.value = "";
+      return;
+    }
+
+    const reader = new FileReader();
+
+    reader.onload = function (event) {
+      originalImage = new Image();
+
+      originalImage.onload = function () {
+        cropImage.src = event.target.result;
+
+        const baseScale = Math.max(
+          cropSize / originalImage.naturalWidth,
+          cropSize / originalImage.naturalHeight
+        );
+
+        imageScale = baseScale;
+        imageX = (
+          cropSize - originalImage.naturalWidth * baseScale
+        ) / 2;
+
+        imageY = (
+          cropSize - originalImage.naturalHeight * baseScale
+        ) / 2;
+
+        cropZoom.value = 1;
+        positionCropImage();
+        cropEditor.style.display = "block";
       };
 
-      reader.readAsDataURL(file);
-    });
-  }
+      originalImage.src = event.target.result;
+    };
+
+    reader.readAsDataURL(file);
+  });
+}
+
+cropZoom.addEventListener("input", function () {
+  if (originalImage) updateZoom();
+});
+
+cropViewport.addEventListener("pointerdown", function (event) {
+  if (!originalImage) return;
+
+  dragging = true;
+  startX = event.clientX - imageX;
+  startY = event.clientY - imageY;
+
+  cropViewport.setPointerCapture(event.pointerId);
+});
+
+cropViewport.addEventListener("pointermove", function (event) {
+  if (!dragging) return;
+
+  imageX = event.clientX - startX;
+  imageY = event.clientY - startY;
+
+  positionCropImage();
+});
+
+cropViewport.addEventListener("pointerup", function () {
+  dragging = false;
+});
+
+cropViewport.addEventListener("pointercancel", function () {
+  dragging = false;
+});
+
+  
+applyCrop.addEventListener("click", function () {
+  if (!originalImage) return;
+
+  const canvas = document.createElement("canvas");
+  canvas.width = 400;
+  canvas.height = 400;
+
+  const context = canvas.getContext("2d");
+
+  context.drawImage(
+    originalImage,
+    -imageX / imageScale,
+    -imageY / imageScale,
+    cropSize / imageScale,
+    cropSize / imageScale,
+    0, 0, 400, 400
+  );
+
+  photo = canvas.toDataURL("image/jpeg", 0.85);
+
+  const preview = get("photoPreview");
+  preview.innerHTML = "";
+
+  const img = document.createElement("img");
+  img.src = photo;
+  img.style.width = "120px";
+  img.style.height = "120px";
+  img.style.objectFit = "cover";
+  img.style.borderRadius = "12px";
+
+  preview.appendChild(img);
+  cropEditor.style.display = "none";
+
+  alert("Square portrait applied! 🖤");
+});
+
 
   form.addEventListener("submit", function (event) {
     event.preventDefault();
